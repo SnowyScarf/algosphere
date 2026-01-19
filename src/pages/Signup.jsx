@@ -43,7 +43,13 @@ export default function Signup({ onLogin, onSignupSuccess }) {
             return;
         }
 
-        onSignupSuccess(); // Mock signup
+        onSignupSuccess(formData); // Pass data to App
+    };
+
+    const getInitials = (name) => {
+        return name
+            ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
+            : 'JD';
     };
 
     const strengthColor = () => {
@@ -88,7 +94,7 @@ export default function Signup({ onLogin, onSignupSuccess }) {
                                     value={formData.name}
                                     onChange={handleChange}
                                     className="block w-full rounded-xl border-0 bg-surface py-3 pl-10 pr-4 text-white shadow-sm ring-1 ring-inset ring-slate-700 placeholder:text-muted-text focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6 transition-all"
-                                    placeholder="John Doe"
+                                    placeholder="Your Name"
                                 />
                             </div>
                         </div>
@@ -106,7 +112,7 @@ export default function Signup({ onLogin, onSignupSuccess }) {
                                     value={formData.email}
                                     onChange={handleChange}
                                     className="block w-full rounded-xl border-0 bg-surface py-3 pl-10 pr-4 text-white shadow-sm ring-1 ring-inset ring-slate-700 placeholder:text-muted-text focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6 transition-all"
-                                    placeholder="you@example.com"
+                                    placeholder="you@company.com"
                                 />
                             </div>
                         </div>
@@ -227,9 +233,11 @@ export default function Signup({ onLogin, onSignupSuccess }) {
                         {/* Central Hub Card */}
                         <div className="bg-surface border border-white/10 rounded-2xl shadow-2xl p-6 relative z-10 animate-float">
                             <div className="flex items-center gap-4 mb-4">
-                                <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white font-bold text-lg shadow-lg">JD</div>
+                                <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                                    {getInitials(formData.name)}
+                                </div>
                                 <div>
-                                    <div className="font-bold text-white text-lg">John Doe</div>
+                                    <div className="font-bold text-white text-lg">{formData.name || 'Your Name'}</div>
                                     <div className="text-muted-text text-sm">Senior Software Engineer</div>
                                 </div>
                                 <div className="ml-auto">
