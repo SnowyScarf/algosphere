@@ -30,7 +30,7 @@ export default function Signup({ onLogin, onSignupSuccess }) {
         }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setPasswordError('');
 
@@ -43,7 +43,29 @@ export default function Signup({ onLogin, onSignupSuccess }) {
             return;
         }
 
-        onSignupSuccess(formData); // Pass data to App
+        try {
+            const response = await fetch('http://localhost:8000/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    email: formData.email,
+                    name: formData.name,
+                    password: formData.password,
+                }),
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.detail || 'Signup failed');
+            }
+
+            const data = await response.json();
+            onSignupSuccess(data); // Pass data to App
+        } catch (error) {
+            setPasswordError(error.message);
+        }
     };
 
     const getInitials = (name) => {

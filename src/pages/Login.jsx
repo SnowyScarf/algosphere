@@ -5,9 +5,46 @@ export default function Login({ onLogin, onSignup }) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
-    const handleSubmit = (e) => {
+    const [error, setError] = useState('');
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        onLogin(); // Mock login
+        setError('');
+
+        try {
+            const formData = new FormData();
+            formData.append('username', email);
+            formData.append('password', password);
+
+            const response = await fetch('http://localhost:8000/token', {
+                method: 'POST',
+                body: formData,
+            });
+
+            if (!response.ok) {
+                throw new Error('Incorrect email or password');
+            }
+
+            const data = await response.json();
+            const token = data.access_token;
+            localStorage.setItem('token', token);
+
+            // Fetch user details
+            const userResponse = await fetch('http://localhost:8000/users/me', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (userResponse.ok) {
+                const userData = await userResponse.json();
+                onLogin(userData);
+            } else {
+                onLogin(); // Fallback if user fetch fails but token succeeded (unlikely)
+            }
+        } catch (err) {
+            setError(err.message);
+        }
     };
 
     return (
@@ -24,6 +61,12 @@ export default function Login({ onLogin, onSignup }) {
                             Sign in to continue your coding streak.
                         </p>
                     </div>
+
+                    {error && (
+                        <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-medium">
+                            {error}
+                        </div>
+                    )}
 
                     <form action="#" className="space-y-6" onSubmit={handleSubmit}>
                         <div>

@@ -24,13 +24,21 @@ export default function App() {
     const [user, setUser] = useState(null); // Replaces isLoggedIn
     const [showProfileMenu, setShowProfileMenu] = useState(false);
 
-    const handleLogin = () => {
-        // Mock login with a default user for now if they bypass signup
-        setUser({
-            name: 'Demo User',
-            email: 'demo@algosphere.dev',
-            handle: '@demouser'
-        });
+    const handleLogin = (loggedInUser) => {
+        if (loggedInUser) {
+            setUser({
+                name: loggedInUser.name || 'User',
+                email: loggedInUser.email,
+                handle: '@' + (loggedInUser.name ? loggedInUser.name.toLowerCase().replace(/\s+/g, '') : 'user')
+            });
+        } else {
+            // Mock login with a default user for now if they bypass signup
+            setUser({
+                name: 'Demo User',
+                email: 'demo@algosphere.dev',
+                handle: '@demouser'
+            });
+        }
         setView('feed');
     };
 
