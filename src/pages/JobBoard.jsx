@@ -1,8 +1,6 @@
 import React from 'react';
 import { Briefcase, MapPin, DollarSign, Clock, Building, Search, Filter } from 'lucide-react';
 import Badge from '../components/Badge';
-
-// Empty generic placeholders or just empty array
 const JOBS = [];
 
 export default function JobBoard() {
@@ -14,10 +12,10 @@ export default function JobBoard() {
                     <input
                         type="text"
                         placeholder="Search for roles, companies, or skills..."
-                        className="w-full bg-surface border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white focus:ring-1 focus:ring-primary focus:border-primary outline-none placeholder-muted-text"
+                        className="w-full bg-white border border-neutral-200 rounded-xl py-3 pl-10 pr-4 text-primary-text focus:ring-1 focus:ring-black focus:border-black outline-none placeholder-muted-text"
                     />
                 </div>
-                <button className="flex items-center justify-center gap-2 px-6 py-3 bg-surface border border-white/10 rounded-xl text-muted-text hover:text-white transition-colors">
+                <button className="flex items-center justify-center gap-2 px-6 py-3 bg-white border border-neutral-200 rounded-xl text-muted-text hover:text-primary-text hover:bg-neutral-50 transition-colors">
                     <Filter size={20} />
                     <span>Filters</span>
                 </button>
@@ -26,21 +24,21 @@ export default function JobBoard() {
             <div className="space-y-4">
                 {JOBS.length > 0 ? (
                     JOBS.map(job => (
-                        <div key={job.id} className="bg-surface border border-white/5 p-6 rounded-xl hover:border-primary/50 transition-all cursor-pointer group">
+                        <div key={job.id} className="bg-surface border border-neutral-200 p-6 rounded-xl hover:border-black/50 transition-all cursor-pointer group shadow-sm">
                             <div className="flex justify-between items-start mb-4">
                                 <div className="flex gap-4">
-                                    <div className="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-xl font-bold text-white border border-white/10 group-hover:bg-primary/20 group-hover:text-primary transition-colors">
+                                    <div className="w-12 h-12 rounded-lg bg-neutral-50 flex items-center justify-center text-xl font-bold text-primary-text border border-neutral-200 group-hover:bg-black group-hover:text-white transition-colors">
                                         {job.logo}
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-lg text-white group-hover:text-primary transition-colors">{job.role}</h3>
+                                        <h3 className="font-bold text-lg text-primary-text group-hover:text-black transition-colors">{job.role}</h3>
                                         <div className="flex items-center gap-2 text-muted-text text-sm">
                                             <Building size={14} />
                                             <span>{job.company}</span>
                                         </div>
                                     </div>
                                 </div>
-                                <Badge color={job.type === 'Full-time' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}>
+                                <Badge color={job.type === 'Full-time' ? 'bg-neutral-100 text-neutral-800' : 'bg-white border border-neutral-200 text-neutral-600'}>
                                     {job.type}
                                 </Badge>
                             </div>
@@ -53,7 +51,7 @@ export default function JobBoard() {
 
                             <div className="flex flex-wrap gap-2">
                                 {job.tags?.map(tag => (
-                                    <span key={tag} className="px-2 py-1 bg-white/5 rounded text-xs text-slate-300">
+                                    <span key={tag} className="px-2 py-1 bg-neutral-100 rounded text-xs text-neutral-600">
                                         {tag}
                                     </span>
                                 ))}
@@ -61,9 +59,9 @@ export default function JobBoard() {
                         </div>
                     ))
                 ) : (
-                    <div className="text-center py-20 bg-surface border border-white/5 rounded-xl">
+                    <div className="text-center py-20 bg-surface border border-neutral-200 rounded-xl">
                         <Briefcase size={48} className="mx-auto text-muted-text mb-4" />
-                        <h3 className="text-xl font-bold text-white mb-2">No Jobs Found</h3>
+                        <h3 className="text-xl font-bold text-primary-text mb-2">No Jobs Found</h3>
                         <p className="text-muted-text">Check back later for new opportunities.</p>
                     </div>
                 )}

@@ -1,18 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, memo } from 'react';
 import { Play, RotateCcw, Terminal, ArrowLeft, Code2, FileText, ChevronDown, ChevronUp, Copy, Check, Send, AlertCircle, ArrowRight } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
 const API_ENDPOINT = "https://emkc.org/api/v2/piston/execute";
 
-export default function IDE({ problem, onBack, onNext, onSolved }) {
-    const [code, setCode] = useState("");
-    const [output, setOutput] = useState("");
-    const [isRunning, setIsRunning] = useState(false);
-    const [consoleExpanded, setConsoleExpanded] = useState(false);
-    const [copied, setCopied] = useState(false);
-    const [status, setStatus] = useState('idle'); // 'idle', 'running', 'success', 'error'
-    const [attempts, setAttempts] = useState(0);
-
+// Extracted & Memoized Problem Description Panel
+const ProblemDescription = memo(({ problem, onBack }) => {
     // Build markdown description from problem fields
     const fullDescription = useMemo(() => {
         if (!problem) return "";
@@ -39,7 +32,82 @@ export default function IDE({ problem, onBack, onNext, onSolved }) {
         return desc;
     }, [problem]);
 
-    // Initialize code when problem changes
+    const getDifficultyStyles = (difficulty) => {
+        switch (difficulty) {
+            case 'Easy':
+                return 'bg-neutral-100 text-neutral-800 border-neutral-200';
+            case 'Medium':
+                return 'bg-neutral-200 text-neutral-900 border-neutral-300';
+            case 'Hard':
+                return 'bg-black text-white border-black';
+            default:
+                return 'bg-neutral-100 text-neutral-600 border-neutral-200';
+        }
+    };
+
+    return (
+        <div className="w-[420px] flex flex-col border-r border-neutral-200 bg-white shrink-0">
+            {/* Problem Header */}
+            <div className="p-5 border-b border-neutral-200">
+                <div className="flex items-center gap-3 mb-4">
+                    <button
+                        onClick={onBack}
+                        className="p-2 rounded-lg bg-neutral-50 hover:bg-neutral-100 text-muted-text hover:text-primary-text transition-all border border-neutral-200"
+                    >
+                        <ArrowLeft size={18} />
+                    </button>
+                    <div className="flex items-center gap-2">
+                        <FileText size={18} className="text-black" />
+                        <span className="text-xs font-medium text-muted-text uppercase tracking-wide">Problem</span>
+                    </div>
+                </div>
+
+                <h1 className="text-xl font-bold text-primary-text mb-3 leading-tight">
+                    {problem.id}. {problem.title}
+                </h1>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                    <span className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${getDifficultyStyles(problem.difficulty)}`}>
+                        {problem.difficulty}
+                    </span>
+                    {problem.tags && problem.tags.slice(0, 3).map(tag => (
+                        <span
+                            key={tag}
+                            className="px-2.5 py-1 rounded-md text-xs font-medium bg-neutral-100 text-muted-text border border-neutral-200"
+                        >
+                            {tag}
+                        </span>
+                    ))}
+                </div>
+            </div>
+
+            {/* Problem Description */}
+            <div className="flex-1 overflow-y-auto p-5">
+                <div className="prose prose-sm max-w-none 
+                    prose-headings:text-primary-text prose-headings:font-semibold prose-headings:mb-3
+                    prose-p:text-secondary-text prose-p:leading-relaxed
+                    prose-code:text-black prose-code:bg-neutral-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
+                    prose-pre:bg-neutral-50 prose-pre:border prose-pre:border-neutral-200 prose-pre:rounded-lg
+                    prose-li:text-secondary-text prose-li:marker:text-neutral-400
+                    prose-strong:text-primary-text"
+                >
+                    <ReactMarkdown>{fullDescription}</ReactMarkdown>
+                </div>
+            </div>
+        </div>
+    );
+});
+
+export default function IDE({ problem, onBack, onNext, onSolved }) {
+    const [code, setCode] = useState("");
+    const [output, setOutput] = useState("");
+    const [isRunning, setIsRunning] = useState(false);
+    const [consoleExpanded, setConsoleExpanded] = useState(false);
+    const [copied, setCopied] = useState(false);
+    const [status, setStatus] = useState('idle'); // 'idle', 'running', 'success', 'error'
+    const [attempts, setAttempts] = useState(0);
+
+
     useEffect(() => {
         if (problem && problem.starter_code) {
             setCode(problem.starter_code);
@@ -122,25 +190,12 @@ export default function IDE({ problem, onBack, onNext, onSolved }) {
         setTimeout(() => setCopied(false), 2000);
     };
 
-    const getDifficultyStyles = (difficulty) => {
-        switch (difficulty) {
-            case 'Easy':
-                return 'bg-green-500/15 text-green-400 border-green-500/30';
-            case 'Medium':
-                return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
-            case 'Hard':
-                return 'bg-red-500/15 text-red-400 border-red-500/30';
-            default:
-                return 'bg-slate-500/15 text-slate-400 border-slate-500/30';
-        }
-    };
-
     if (!problem) {
         return (
             <div className="h-full flex items-center justify-center bg-app-bg">
                 <div className="text-center">
-                    <Code2 size={48} className="mx-auto mb-4 text-slate-600" />
-                    <p className="text-slate-400">No problem selected</p>
+                    <Code2 size={48} className="mx-auto mb-4 text-muted-text" />
+                    <p className="text-muted-text">No problem selected</p>
                 </div>
             </div>
         );
@@ -148,91 +203,43 @@ export default function IDE({ problem, onBack, onNext, onSolved }) {
 
     return (
         <div className="h-full flex bg-app-bg overflow-hidden relative">
-            {/* Left Panel - Problem Description */}
-            <div className="w-[420px] flex flex-col border-r border-white/5 bg-surface shrink-0">
-                {/* Problem Header */}
-                <div className="p-5 border-b border-white/5">
-                    <div className="flex items-center gap-3 mb-4">
-                        <button
-                            onClick={onBack}
-                            className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-all"
-                        >
-                            <ArrowLeft size={18} />
-                        </button>
-                        <div className="flex items-center gap-2">
-                            <FileText size={18} className="text-blue-400" />
-                            <span className="text-xs font-medium text-slate-500 uppercase tracking-wide">Problem</span>
-                        </div>
-                    </div>
-
-                    <h1 className="text-xl font-bold text-white mb-3 leading-tight">
-                        {problem.id}. {problem.title}
-                    </h1>
-
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${getDifficultyStyles(problem.difficulty)}`}>
-                            {problem.difficulty}
-                        </span>
-                        {problem.tags && problem.tags.slice(0, 3).map(tag => (
-                            <span
-                                key={tag}
-                                className="px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20"
-                            >
-                                {tag}
-                            </span>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Problem Description */}
-                <div className="flex-1 overflow-y-auto p-5">
-                    <div className="prose prose-invert prose-sm max-w-none 
-                        prose-headings:text-slate-200 prose-headings:font-semibold prose-headings:mb-3
-                        prose-p:text-slate-400 prose-p:leading-relaxed
-                        prose-code:text-cyan-400 prose-code:bg-cyan-500/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
-                        prose-pre:bg-black/30 prose-pre:border prose-pre:border-white/5 prose-pre:rounded-lg
-                        prose-li:text-slate-400 prose-li:marker:text-slate-600
-                        prose-strong:text-slate-300"
-                    >
-                        <ReactMarkdown>{fullDescription}</ReactMarkdown>
-                    </div>
-                </div>
-            </div>
+            {/* Memoized Left Panel */}
+            <ProblemDescription problem={problem} onBack={onBack} />
 
             {/* Right Panel - Code Editor + Console */}
-            <div className="flex-1 flex flex-col min-w-0 bg-[#0a0e17]">
+            <div className="flex-1 flex flex-col min-w-0 bg-white">
                 {/* Editor Toolbar */}
-                <div className="h-14 border-b border-white/5 flex items-center justify-between px-5 bg-surface shrink-0">
+                <div className="h-14 border-b border-neutral-200 flex items-center justify-between px-5 bg-neutral-50 shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                            <Code2 size={14} className="text-blue-400" />
-                            <span className="text-xs font-semibold text-blue-400">Python 3</span>
+                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-neutral-200 shadow-sm">
+                            <Code2 size={14} className="text-black" />
+                            <span className="text-xs font-semibold text-primary-text">Python 3</span>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-2">
                         <button
                             onClick={copyCode}
-                            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-all text-xs font-medium"
+                            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white hover:bg-neutral-50 text-muted-text hover:text-primary-text transition-all text-xs font-medium border border-neutral-200 shadow-sm"
                         >
-                            {copied ? <Check size={14} className="text-green-400" /> : <Copy size={14} />}
+                            {copied ? <Check size={14} className="text-black" /> : <Copy size={14} />}
                             {copied ? 'Copied!' : 'Copy'}
                         </button>
                         <button
                             onClick={resetCode}
-                            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-all text-xs font-medium"
+                            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white hover:bg-neutral-50 text-muted-text hover:text-primary-text transition-all text-xs font-medium border border-neutral-200 shadow-sm"
                         >
                             <RotateCcw size={14} />
                             Reset
                         </button>
-                        <div className="h-6 w-px bg-white/10 mx-1"></div>
+                        <div className="h-6 w-px bg-neutral-200 mx-1"></div>
                         <button
                             onClick={() => runCode(false)}
                             disabled={isRunning}
                             className={`flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all
                                 ${isRunning
-                                    ? 'bg-slate-700 text-slate-400 cursor-not-allowed'
-                                    : 'bg-slate-700 hover:bg-slate-600 text-white'
+                                    ? 'bg-neutral-100 text-muted-text cursor-not-allowed border border-neutral-200'
+                                    : 'bg-white hover:bg-neutral-50 text-primary-text border border-neutral-200 shadow-sm'
                                 }`}
                         >
                             <Play size={14} fill="currentColor" />
@@ -243,8 +250,8 @@ export default function IDE({ problem, onBack, onNext, onSolved }) {
                             disabled={isRunning}
                             className={`flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all
                                 ${isRunning
-                                    ? 'bg-primary/50 text-white/70 cursor-not-allowed'
-                                    : 'bg-primary hover:bg-secondary text-white shadow-lg shadow-primary/25 hover:shadow-primary/40'
+                                    ? 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
+                                    : 'bg-black hover:bg-neutral-800 text-white shadow-lg'
                                 }`}
                         >
                             <Send size={14} />
@@ -254,19 +261,19 @@ export default function IDE({ problem, onBack, onNext, onSolved }) {
                 </div>
 
                 {/* Environment Warning */}
-                <div className="bg-blue-500/5 border-b border-white/5 px-5 py-2 flex items-start gap-3">
-                    <AlertCircle size={14} className="text-blue-400 mt-0.5 shrink-0" />
-                    <p className="text-xs text-slate-400 leading-relaxed">
-                        <strong className="text-blue-400">Note:</strong> This is a standard Python environment. You must define your own classes, import modules, and call your function in a <code className="font-mono text-blue-300 bg-blue-500/10 px-1 rounded">if __name__ == '__main__':</code> block to see output.
+                <div className="bg-neutral-50 border-b border-neutral-200 px-5 py-2 flex items-start gap-3">
+                    <AlertCircle size={14} className="text-neutral-500 mt-0.5 shrink-0" />
+                    <p className="text-xs text-neutral-600 leading-relaxed">
+                        <strong className="text-neutral-800">Note:</strong> This is a standard Python environment. You must define your own classes, import modules, and call your function in a <code className="font-mono text-neutral-800 bg-neutral-200/50 px-1 rounded">if __name__ == '__main__':</code> block to see output.
                     </p>
                 </div>
 
                 {/* Code Editor */}
-                <div className="flex-1 relative overflow-hidden">
+                <div className="flex-1 relative overflow-hidden bg-white">
                     {/* Line numbers gutter */}
-                    <div className="absolute left-0 top-0 bottom-0 w-12 bg-black/20 border-r border-white/5 flex flex-col pt-4 text-right pr-3 select-none pointer-events-none overflow-hidden">
+                    <div className="absolute left-0 top-0 bottom-0 w-12 bg-neutral-50 border-r border-neutral-200 flex flex-col pt-4 text-right pr-3 select-none pointer-events-none overflow-hidden">
                         {code.split('\n').map((_, i) => (
-                            <div key={i} className="text-xs text-slate-600 leading-6 font-mono">
+                            <div key={i} className="text-xs text-neutral-400 leading-6 font-mono">
                                 {i + 1}
                             </div>
                         ))}
@@ -276,32 +283,32 @@ export default function IDE({ problem, onBack, onNext, onSolved }) {
                     <textarea
                         value={code}
                         onChange={(e) => setCode(e.target.value)}
-                        className="w-full h-full bg-transparent text-slate-300 font-mono text-sm p-4 pl-16 outline-none resize-none leading-6 overflow-auto"
+                        className="w-full h-full bg-transparent text-primary-text font-mono text-sm p-4 pl-16 outline-none resize-none leading-6 overflow-auto caret-black selection:bg-neutral-200"
                         spellCheck="false"
                         placeholder="Write your code here..."
                     />
                 </div>
 
                 {/* Console Panel */}
-                <div className={`border-t border-white/5 bg-surface transition-all duration-200 shrink-0 ${consoleExpanded ? 'h-48' : 'h-12'}`}>
+                <div className={`border-t border-neutral-200 bg-neutral-50 transition-all duration-200 shrink-0 ${consoleExpanded ? 'h-48' : 'h-12'}`}>
                     {/* Console Header */}
                     <button
                         onClick={() => setConsoleExpanded(!consoleExpanded)}
-                        className="w-full h-12 px-5 flex items-center justify-between hover:bg-white/[0.02] transition-colors"
+                        className="w-full h-12 px-5 flex items-center justify-between hover:bg-neutral-100 transition-colors"
                     >
                         <div className="flex items-center gap-3">
-                            <Terminal size={16} className="text-slate-500" />
-                            <span className="text-sm font-medium text-slate-400">Console</span>
+                            <Terminal size={16} className="text-muted-text" />
+                            <span className="text-sm font-medium text-primary-text">Console</span>
                             {output && !consoleExpanded && (
-                                <span className={`text-xs truncate max-w-[300px] ${status === 'error' ? 'text-red-400' : status === 'success' ? 'text-green-400' : 'text-slate-600'}`}>
+                                <span className={`text-xs truncate max-w-[300px] ${status === 'error' ? 'text-neutral-500 italic' : status === 'success' ? 'text-black font-medium' : 'text-muted-text'}`}>
                                     {output.slice(0, 50)}...
                                 </span>
                             )}
                         </div>
                         {consoleExpanded ? (
-                            <ChevronDown size={16} className="text-slate-500" />
+                            <ChevronDown size={16} className="text-muted-text" />
                         ) : (
-                            <ChevronUp size={16} className="text-slate-500" />
+                            <ChevronUp size={16} className="text-muted-text" />
                         )}
                     </button>
 
@@ -309,11 +316,11 @@ export default function IDE({ problem, onBack, onNext, onSolved }) {
                     {consoleExpanded && (
                         <div className="h-36 overflow-y-auto px-5 pb-4">
                             {output ? (
-                                <pre className={`font-mono text-sm whitespace-pre-wrap ${status === 'error' ? 'text-red-400' : status === 'success' ? 'text-green-400' : 'text-slate-400'}`}>
+                                <pre className={`font-mono text-sm whitespace-pre-wrap ${status === 'error' ? 'text-neutral-500 italic' : status === 'success' ? 'text-black font-medium' : 'text-secondary-text'}`}>
                                     {output}
                                 </pre>
                             ) : (
-                                <div className="h-full flex items-center justify-center text-slate-600">
+                                <div className="h-full flex items-center justify-center text-muted-text">
                                     <div className="text-center">
                                         <Terminal size={24} className="mx-auto mb-2 opacity-50" />
                                         <p className="text-sm">Run your code to see output here</p>
@@ -328,17 +335,17 @@ export default function IDE({ problem, onBack, onNext, onSolved }) {
             {/* Success/Error Overlay/Toast */}
             {status === 'success' && (
                 <div className="absolute top-20 right-8 z-50 animate-in fade-in slide-in-from-right-10">
-                    <div className="bg-surface border border-green-500/20 shadow-2xl shadow-green-500/10 rounded-xl p-5 w-80 backdrop-blur-md">
+                    <div className="bg-white border border-neutral-200 shadow-2xl rounded-xl p-5 w-80 backdrop-blur-md">
                         <div className="flex items-start gap-4">
-                            <div className="p-2 rounded-full bg-green-500/20 text-green-400 shrink-0">
+                            <div className="p-2 rounded-full bg-black text-white shrink-0">
                                 <Check size={20} strokeWidth={3} />
                             </div>
                             <div>
-                                <h3 className="text-white font-bold mb-1">Success!</h3>
-                                <p className="text-slate-400 text-sm mb-4">Your solution passed successfully.</p>
+                                <h3 className="text-primary-text font-bold mb-1">Accepted</h3>
+                                <p className="text-muted-text text-sm mb-4">Your solution passed successfully.</p>
                                 <button
                                     onClick={onNext}
-                                    className="w-full flex items-center justify-center gap-2 py-2 px-4 bg-green-500 hover:bg-green-600 text-white rounded-lg font-bold text-sm transition-colors"
+                                    className="w-full flex items-center justify-center gap-2 py-2 px-4 bg-black hover:bg-neutral-800 text-white rounded-lg font-bold text-sm transition-colors"
                                 >
                                     Next Problem <ArrowRight size={16} />
                                 </button>
@@ -350,17 +357,17 @@ export default function IDE({ problem, onBack, onNext, onSolved }) {
 
             {status === 'error' && attempts === 1 && (
                 <div className="absolute top-20 right-8 z-50 animate-in fade-in slide-in-from-right-10 duration-300">
-                    <div className="bg-surface border border-red-500/20 shadow-2xl shadow-red-500/10 rounded-xl p-5 w-80 backdrop-blur-md">
+                    <div className="bg-white border border-neutral-200 shadow-2xl rounded-xl p-5 w-80 backdrop-blur-md">
                         <div className="flex items-start gap-4">
-                            <div className="p-2 rounded-full bg-red-500/20 text-red-400 shrink-0">
+                            <div className="p-2 rounded-full bg-neutral-100 text-neutral-600 shrink-0">
                                 <AlertCircle size={20} strokeWidth={3} />
                             </div>
                             <div>
-                                <h3 className="text-white font-bold mb-1">Incorrect</h3>
-                                <p className="text-slate-400 text-sm mb-3">Your code didn't run correctly. Please try again.</p>
+                                <h3 className="text-primary-text font-bold mb-1">Wrong Answer</h3>
+                                <p className="text-muted-text text-sm mb-3">Your code didn't produce the expected output. Please try again.</p>
                                 <button
                                     onClick={() => setStatus('idle')}
-                                    className="text-xs font-semibold text-slate-500 hover:text-white transition-colors"
+                                    className="text-xs font-semibold text-muted-text hover:text-primary-text transition-colors"
                                 >
                                     Dismiss
                                 </button>
@@ -372,24 +379,24 @@ export default function IDE({ problem, onBack, onNext, onSolved }) {
 
             {status === 'error' && attempts > 1 && (
                 <div className="absolute top-20 right-8 z-50 animate-in fade-in slide-in-from-right-10 duration-300">
-                    <div className="bg-surface border border-red-500/20 shadow-2xl shadow-red-500/10 rounded-xl p-5 w-80 backdrop-blur-md">
+                    <div className="bg-white border border-neutral-200 shadow-2xl rounded-xl p-5 w-80 backdrop-blur-md">
                         <div className="flex items-start gap-4">
-                            <div className="p-2 rounded-full bg-red-500/20 text-red-400 shrink-0">
+                            <div className="p-2 rounded-full bg-neutral-100 text-neutral-600 shrink-0">
                                 <AlertCircle size={20} strokeWidth={3} />
                             </div>
                             <div>
-                                <h3 className="text-white font-bold mb-1">Incorrect</h3>
-                                <p className="text-slate-400 text-sm mb-3">Still incorrect. You can keep trying or skip.</p>
+                                <h3 className="text-primary-text font-bold mb-1">Wrong Answer</h3>
+                                <p className="text-muted-text text-sm mb-3">Still incorrect. You can keep trying or skip.</p>
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => setStatus('idle')}
-                                        className="flex-1 py-1.5 px-3 bg-white/5 hover:bg-white/10 text-slate-300 rounded text-xs font-semibold transition-colors"
+                                        className="flex-1 py-1.5 px-3 bg-neutral-100 hover:bg-neutral-200 text-primary-text rounded text-xs font-semibold transition-colors"
                                     >
                                         Try Again
                                     </button>
                                     <button
                                         onClick={onNext}
-                                        className="flex-1 py-1.5 px-3 bg-white/5 hover:bg-white/10 text-slate-300 rounded text-xs font-semibold transition-colors flex items-center justify-center gap-1"
+                                        className="flex-1 py-1.5 px-3 bg-neutral-100 hover:bg-neutral-200 text-primary-text rounded text-xs font-semibold transition-colors flex items-center justify-center gap-1"
                                     >
                                         Skip <ArrowRight size={12} />
                                     </button>

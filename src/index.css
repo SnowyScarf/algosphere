@@ -1,21 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @layer base {
 
     html,
     body {
-        @apply bg-app-bg text-primary-text;
+        @apply bg-app-bg text-primary-text font-sans;
     }
 }
 
 @theme {
-    --color-primary: #2563EB;
-    --color-secondary: #1E40AF;
-    --color-accent: #38BDF8;
-    --color-app-bg: #0F172A;
-    --color-surface: #111827;
-    --color-primary-text: #E5E7EB;
-    --color-muted-text: #9CA3AF;
+
+    --font-sans: 'Inter', sans-serif;
+    --font-mono: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+
+    /* Monochrome Theme */
+    --color-primary: #000000;
+    /* Black for primary actions */
+    --color-secondary: #333333;
+    /* Dark Gray for hover */
+    --color-accent: #000000;
+    /* Black accent */
+    --color-app-bg: #ffffff;
+    /* Pure White background */
+    --color-surface: #ffffff;
+    /* Pure White surface */
+    --color-primary-text: #000000;
+    /* Pure Black text */
+    --color-muted-text: #525252;
+    /* Neutral 600 for muted text */
 
     --animate-blob: blob 7s infinite;
     --animate-float: float 6s ease-in-out infinite;
@@ -62,8 +75,6 @@
     }
 }
 
-/* Fallback/Global utility for animation delays since v4 supports dynamic utilities mostly, 
-   but specific named classes are good for JSX usage */
 @utility animation-delay-2000 {
     animation-delay: 2s;
 }
